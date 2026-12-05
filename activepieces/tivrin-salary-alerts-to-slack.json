@@ -1,0 +1,61 @@
+{
+  "created": "2026-12-06T00:00:00.000Z",
+  "updated": "2026-12-06T00:00:00.000Z",
+  "name": "Tivrin Weekly Stated-Salary Benchmarks -> Slack",
+  "description": "Queries Tivrin's live public stated-salary API every Monday and posts median/P25/P75 compensation shifts to Slack.",
+  "tags": [
+    "tivrin",
+    "salaries",
+    "slack",
+    "benchmarks"
+  ],
+  "template": {
+    "displayName": "Tivrin Weekly Stated-Salary Benchmarks -> Slack",
+    "trigger": {
+      "name": "trigger",
+      "valid": true,
+      "displayName": "Every Monday 08:00 UTC",
+      "type": "PIECE_TRIGGER",
+      "settings": {
+        "pieceName": "@activepieces/piece-schedule",
+        "pieceVersion": "~0.1.0",
+        "triggerName": "cron_expression",
+        "input": {
+          "cronExpression": "0 8 * * 1",
+          "timezone": "UTC"
+        }
+      },
+      "nextAction": {
+        "name": "fetch_salary_benchmarks",
+        "valid": true,
+        "displayName": "GET Tivrin Salary Benchmarks",
+        "type": "PIECE",
+        "settings": {
+          "pieceName": "@activepieces/piece-http",
+          "pieceVersion": "~0.6.0",
+          "actionName": "send_request",
+          "input": {
+            "method": "GET",
+            "url": "https://tivrin.com/api/public/salary-benchmarks?role=software&currency=USD"
+          }
+        },
+        "nextAction": {
+          "name": "post_slack_summary",
+          "valid": true,
+          "displayName": "Post Weekly Benchmark to Slack",
+          "type": "PIECE",
+          "settings": {
+            "pieceName": "@activepieces/piece-slack",
+            "pieceVersion": "~0.10.0",
+            "actionName": "send_channel_message",
+            "input": {
+              "channel": "{{YOUR_SLACK_CHANNEL_ID}}",
+              "text": "*Tivrin Weekly Stated-Salary Benchmark (Software Engineering)*\nLive calculator: https://tivrin.com/tools/salary-calculator\nFull OpenAPI 3.1 spec: https://tivrin.com/openapi.json"
+            }
+          }
+        }
+      }
+    },
+    "valid": true
+  }
+}

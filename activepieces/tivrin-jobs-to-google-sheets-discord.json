@@ -1,0 +1,96 @@
+{
+  "created": "2026-12-06T00:00:00.000Z",
+  "updated": "2026-12-06T00:00:00.000Z",
+  "name": "Tivrin Daily Remote Jobs -> Google Sheets & Discord",
+  "description": "Fetches live verified direct-employer roles from Tivrin JSON Feed (zero auth), appends rows to Google Sheets, and notifies Discord.",
+  "tags": [
+    "tivrin",
+    "jobs",
+    "google-sheets",
+    "discord"
+  ],
+  "template": {
+    "displayName": "Tivrin Daily Remote Jobs -> Google Sheets & Discord",
+    "trigger": {
+      "name": "trigger",
+      "valid": true,
+      "displayName": "Every Weekday at 09:00 UTC",
+      "type": "PIECE_TRIGGER",
+      "settings": {
+        "pieceName": "@activepieces/piece-schedule",
+        "pieceVersion": "~0.1.0",
+        "triggerName": "cron_expression",
+        "input": {
+          "cronExpression": "0 9 * * 1-5",
+          "timezone": "UTC"
+        }
+      },
+      "nextAction": {
+        "name": "fetch_tivrin_feed",
+        "valid": true,
+        "displayName": "GET Tivrin Remote JSON Feed",
+        "type": "PIECE",
+        "settings": {
+          "pieceName": "@activepieces/piece-http",
+          "pieceVersion": "~0.6.0",
+          "actionName": "send_request",
+          "input": {
+            "method": "GET",
+            "url": "https://tivrin.com/feeds/rss/remote.json",
+            "headers": {
+              "Accept": "application/feed+json"
+            }
+          }
+        },
+        "nextAction": {
+          "name": "loop_jobs",
+          "valid": true,
+          "displayName": "Loop Through Live Roles",
+          "type": "LOOP_ON_ITEMS",
+          "settings": {
+            "items": "{{fetch_tivrin_feed.body.items}}"
+          },
+          "firstLoopAction": {
+            "name": "append_google_sheet",
+            "valid": true,
+            "displayName": "Append Job to Google Sheets",
+            "type": "PIECE",
+            "settings": {
+              "pieceName": "@activepieces/piece-google-sheets",
+              "pieceVersion": "~0.12.0",
+              "actionName": "insert_row",
+              "input": {
+                "spreadsheet_id": "{{YOUR_SPREADSHEET_ID}}",
+                "sheet_id": "Jobs",
+                "values": {
+                  "Date": "{{loop_jobs.item.date_published}}",
+                  "Title": "{{loop_jobs.item.title}}",
+                  "Company": "{{loop_jobs.item._tivrin.company}}",
+                  "Location": "{{loop_jobs.item._tivrin.location}}",
+                  "Pay": "{{loop_jobs.item._tivrin.pay}}",
+                  "URL": "{{loop_jobs.item.url}}"
+                }
+              }
+            },
+            "nextAction": {
+              "name": "post_discord",
+              "valid": true,
+              "displayName": "Notify Discord Channel",
+              "type": "PIECE",
+              "settings": {
+                "pieceName": "@activepieces/piece-discord",
+                "pieceVersion": "~0.4.0",
+                "actionName": "send_message_webhook",
+                "input": {
+                  "webhook_url": "{{YOUR_DISCORD_WEBHOOK_URL}}",
+                  "content": "**{{loop_jobs.item.title}}** — {{loop_jobs.item._tivrin.company}} ({{loop_jobs.item._tivrin.location}})\n{{loop_jobs.item.url}}"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "valid": true
+  }
+}

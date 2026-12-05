@@ -1,0 +1,31 @@
+{
+  "name": "@tivrin/job-search-automation-workflows",
+  "version": "1.0.0",
+  "description": "Ready-to-import n8n, Make.com, Pipedream, Activepieces, Zapier, IFTTT & GitHub Actions templates automating daily verified job alerts from Tivrin into Notion, Airtable, Google Sheets, Slack, Discord & Telegram.",
+  "type": "module",
+  "scripts": {
+    "validate": "node scripts/validate.mjs",
+    "test": "node scripts/validate.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "keywords": [
+    "n8n",
+    "make",
+    "pipedream",
+    "activepieces",
+    "zapier",
+    "ifttt",
+    "github-actions",
+    "job-alerts",
+    "workflow-automation",
+    "tivrin"
+  ],
+  "homepage": "https://tivrin.com/connector",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Tivrin/job-search-automation-workflows.git"
+  },
+  "license": "MIT"
+}

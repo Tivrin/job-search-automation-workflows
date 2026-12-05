@@ -1,0 +1,62 @@
+{
+  "name": "Tivrin Daily Verified Jobs (RSS) -> Filter -> Google Sheets + Slack + Airtable",
+  "platform": "Zapier",
+  "openapiImportUrl": "https://tivrin.com/openapi.json",
+  "trigger": {
+    "app": "RSS by Zapier",
+    "event": "New Item in Feed",
+    "config": {
+      "feed_url": "https://tivrin.com/feeds/rss/remote",
+      "available_topics": [
+        "https://tivrin.com/feeds/rss/remote",
+        "https://tivrin.com/feeds/rss/tech",
+        "https://tivrin.com/feeds/rss/ai-ml",
+        "https://tivrin.com/feeds/rss/finance",
+        "https://tivrin.com/feeds/rss/freshers",
+        "https://tivrin.com/feeds/rss/internships",
+        "https://tivrin.com/feeds/rss/gulf",
+        "https://tivrin.com/feeds/rss/global"
+      ]
+    }
+  },
+  "steps": [
+    {
+      "step": 2,
+      "app": "Code by Zapier",
+      "event": "Run JavaScript",
+      "scriptFile": "zapier/tivrin-webhook-filter-code.js",
+      "inputData": {
+        "title": "{{1__title}}",
+        "link": "{{1__link}}",
+        "description": "{{1__description}}",
+        "keywords": "engineer,ai,remote,staff,senior,product,finance"
+      }
+    },
+    {
+      "step": 3,
+      "app": "Filter by Zapier",
+      "event": "Only continue if...",
+      "condition": "matched equals true"
+    },
+    {
+      "step": 4,
+      "app": "Google Sheets",
+      "event": "Create Spreadsheet Row",
+      "mapping": {
+        "Title": "{{2__cleanTitle}}",
+        "URL": "{{1__link}}",
+        "Summary": "{{2__summary}}",
+        "MatchedKeyword": "{{2__matchedKeyword}}"
+      }
+    },
+    {
+      "step": 5,
+      "app": "Slack",
+      "event": "Send Channel Message",
+      "mapping": {
+        "channel": "#job-alerts",
+        "message_text": "*{{2__cleanTitle}}*\n{{2__summary}}\nApply on Tivrin: {{1__link}}"
+      }
+    }
+  ]
+}

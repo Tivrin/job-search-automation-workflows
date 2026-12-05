@@ -1,0 +1,25 @@
+name: Validate Workflow Templates (JSON, YAML, Code & Live APIs)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "45 7 * * 1"
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PyYAML for strict YAML parsing
+        run: pip install --quiet pyyaml
+      - name: Validate all 7 platform workflow templates & live Tivrin APIs
+        run: node scripts/validate.mjs

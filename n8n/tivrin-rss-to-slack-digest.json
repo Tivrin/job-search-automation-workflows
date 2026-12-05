@@ -1,0 +1,127 @@
+{
+  "name": "Tivrin Daily Verified Job Alerts -> Slack Digest",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9 * * 1-5"
+            }
+          ]
+        }
+      },
+      "id": "schedule-trigger",
+      "name": "Weekday 09:00 UTC Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://tivrin.com/feeds/rss/remote.json",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "fetch-tivrin-feed",
+      "name": "Fetch Tivrin Remote JSON Feed",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        460,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = ($input.first().json.items || []).slice(0, 8);\nconst blocks = [\n  { type: 'header', text: { type: 'plain_text', text: 'Tivrin Daily Verified Remote Roles' } }\n];\nfor (const job of items) {\n  const meta = job._tivrin || {};\n  const pay = meta.pay ? ` · ${meta.pay}` : '';\n  blocks.push({\n    type: 'section',\n    text: {\n      type: 'mrkdwn',\n      text: `*<${job.url}|${job.title}>*\\n${meta.company || 'Employer'} · ${meta.location || 'Remote'}${pay}`\n    }\n  });\n}\nreturn [{ json: { text: 'Tivrin Daily Verified Remote Roles', blocks } }];"
+      },
+      "id": "format-slack-blocks",
+      "name": "Format Slack Block Kit Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        700,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SLACK_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}"
+      },
+      "id": "post-slack-webhook",
+      "name": "Post Digest to Slack",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        940,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Weekday 09:00 UTC Trigger": {
+      "main": [
+        [
+          {
+            "node": "Fetch Tivrin Remote JSON Feed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Tivrin Remote JSON Feed": {
+      "main": [
+        [
+          {
+            "node": "Format Slack Block Kit Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Slack Block Kit Digest": {
+      "main": [
+        [
+          {
+            "node": "Post Digest to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "tivrinSource": "https://tivrin.com/feeds/rss/remote.json",
+    "openapiSpec": "https://tivrin.com/openapi.json"
+  },
+  "tags": [
+    "tivrin",
+    "jobs",
+    "slack",
+    "rss",
+    "automation"
+  ]
+}

@@ -1,0 +1,67 @@
+name: Daily Tivrin Jobs Sync (Telegram & Notion)
+
+on:
+  schedule:
+    - cron: "30 8 * * *"
+  workflow_dispatch:
+
+jobs:
+  sync-telegram-notion:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Sync Tivrin Public Jobs API to Notion & Telegram
+        env:
+          TIVRIN_TOPIC: "ai-ml"
+          NOTION_API_KEY: ${{ secrets.NOTION_API_KEY }}
+          NOTION_DATABASE_ID: ${{ secrets.NOTION_DATABASE_ID }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          node -e '
+          (async () => {
+            const topic = process.env.TIVRIN_TOPIC || "ai-ml";
+            const res = await fetch(`https://tivrin.com/api/widget/jobs?topic=${topic}&limit=8`);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+            const jobs = data.jobs || [];
+            if (process.env.NOTION_API_KEY && process.env.NOTION_DATABASE_ID) {
+              for (const j of jobs) {
+                await fetch("https://api.notion.com/v1/pages", {
+                  method: "POST",
+                  headers: {
+                    Authorization: `Bearer ${process.env.NOTION_API_KEY}`,
+                    "Notion-Version": "2022-06-28",
+                    "Content-Type": "application/json"
+                  },
+                  body: JSON.stringify({
+                    parent: { database_id: process.env.NOTION_DATABASE_ID },
+                    properties: {
+                      Role: { title: [{ text: { content: j.title } }] },
+                      Company: { rich_text: [{ text: { content: j.company } }] },
+                      Location: { rich_text: [{ text: { content: j.location || "Remote" } }] },
+                      "Apply URL": { url: j.url }
+                    }
+                  })
+                });
+              }
+            }
+            if (process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID) {
+              const body = jobs.map(j => `• <a href="${j.url}">${j.title}</a> — ${j.company} (${j.location})`).join("\n");
+              await fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
+                method: "POST",
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify({
+                  chat_id: process.env.TELEGRAM_CHAT_ID,
+                  parse_mode: "HTML",
+                  disable_web_page_preview: true,
+                  text: `<b>Tivrin Daily ${topic.toUpperCase()} Verified Roles</b>\n\n${body}`
+                })
+              });
+            }
+            console.log(`Synced ${jobs.length} roles cleanly.`);
+          })();
+          '

@@ -1,0 +1,55 @@
+name: Daily Tivrin Verified Job Alerts (Slack & Discord)
+
+on:
+  schedule:
+    - cron: "0 9 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: "Tivrin feed topic (remote, tech, ai-ml, finance, freshers, internships, gulf, global)"
+        default: "remote"
+        required: true
+
+jobs:
+  send-job-alerts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Fetch Tivrin JSON Feed & post digest to Slack / Discord
+        env:
+          TIVRIN_TOPIC: ${{ github.event.inputs.topic || 'remote' }}
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: |
+          node -e '
+          (async () => {
+            const topic = process.env.TIVRIN_TOPIC || "remote";
+            const res = await fetch(`https://tivrin.com/feeds/rss/${topic}.json`);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const feed = await res.json();
+            const jobs = (feed.items || []).slice(0, 8);
+            const lines = jobs.map(j => {
+              const m = j._tivrin || {};
+              const pay = m.pay ? ` (${m.pay})` : "";
+              return `• ${j.title} — ${m.location || "Remote"}${pay}\n  ${j.url}`;
+            }).join("\n");
+            if (process.env.SLACK_WEBHOOK_URL) {
+              await fetch(process.env.SLACK_WEBHOOK_URL, {
+                method: "POST",
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify({ text: `*Tivrin Daily ${topic.toUpperCase()} Verified Roles*\n${lines}` })
+              });
+            }
+            if (process.env.DISCORD_WEBHOOK_URL) {
+              await fetch(process.env.DISCORD_WEBHOOK_URL, {
+                method: "POST",
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify({ content: `**Tivrin Daily ${topic.toUpperCase()} Verified Roles**\n${lines.slice(0, 1850)}` })
+              });
+            }
+            console.log(`Processed ${jobs.length} live roles from ${topic}`);
+          })();
+          '

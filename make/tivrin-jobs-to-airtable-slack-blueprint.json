@@ -1,0 +1,85 @@
+{
+  "name": "Tivrin Public Jobs API -> Airtable CRM + Slack Channel",
+  "flow": [
+    {
+      "id": 1,
+      "module": "http:ActionSendData",
+      "version": 3,
+      "parameters": {},
+      "mapper": {
+        "url": "https://tivrin.com/api/widget/jobs?topic=remote&limit=10",
+        "method": "get",
+        "parseResponse": true
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 2,
+      "module": "builtin:BasicFeeder",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "array": "{{1.data.jobs}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 300,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 3,
+      "module": "airtable:ActionCreateRecord",
+      "version": 3,
+      "parameters": {
+        "base": "{{YOUR_AIRTABLE_BASE_ID}}",
+        "table": "Job Pipeline"
+      },
+      "mapper": {
+        "record": {
+          "Role": "{{2.title}}",
+          "Company": "{{2.company}}",
+          "Location": "{{2.location}}",
+          "Pay": "{{2.pay}}",
+          "Type": "{{2.type}}",
+          "Apply URL": "{{2.url}}",
+          "Stage": "To Apply"
+        }
+      },
+      "metadata": {
+        "designer": {
+          "x": 600,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 4,
+      "module": "slack:ActionPostMessage",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "channel": "{{YOUR_SLACK_CHANNEL_ID}}",
+        "text": "*{{2.title}}* at {{2.company}} ({{2.location}}) — {{2.url}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 900,
+          "y": 0
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "instant": false,
+    "version": 1,
+    "tivrinSource": "https://tivrin.com/api/widget/jobs",
+    "openapiSpec": "https://tivrin.com/openapi.json"
+  }
+}

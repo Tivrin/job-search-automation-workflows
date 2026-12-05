@@ -1,0 +1,50 @@
+{
+  "name": "Tivrin Live Verified Jobs RSS -> Telegram & Google Sheets",
+  "platform": "IFTTT",
+  "trigger": {
+    "service": "RSS Feed",
+    "triggerName": "New feed item matches",
+    "fields": {
+      "feed_url": "https://tivrin.com/feeds/rss/remote",
+      "keyword_or_phrase": "Engineer"
+    },
+    "alternativeFeeds": [
+      "https://tivrin.com/feeds/rss/ai-ml",
+      "https://tivrin.com/feeds/rss/tech",
+      "https://tivrin.com/feeds/rss/finance",
+      "https://tivrin.com/feeds/rss/gulf",
+      "https://tivrin.com/feeds/rss/internships",
+      "https://tivrin.com/feeds/rss/freshers",
+      "https://tivrin.com/feeds/rss/global"
+    ]
+  },
+  "filterCodeFile": "ifttt/filter-code.ts",
+  "actions": [
+    {
+      "service": "Telegram",
+      "actionName": "Send message",
+      "fields": {
+        "target_chat": "{{YOUR_TELEGRAM_CHAT}}",
+        "message_text": "<b>{{EntryTitle}}</b><br>{{EntryContent}}<br><a href=\"{{EntryUrl}}\">Open on Tivrin</a>"
+      }
+    },
+    {
+      "service": "Google Sheets",
+      "actionName": "Add row to spreadsheet",
+      "fields": {
+        "spreadsheet_name": "Tivrin Job Alerts",
+        "formatted_row": "{{EntryPublished}} ||| {{EntryTitle}} ||| {{EntryUrl}}"
+      }
+    },
+    {
+      "service": "Webhooks",
+      "actionName": "Make a web request (Discord / Slack)",
+      "fields": {
+        "url": "{{YOUR_DISCORD_OR_SLACK_WEBHOOK_URL}}",
+        "method": "POST",
+        "content_type": "application/json",
+        "body": "{\"content\": \"**{{EntryTitle}}** — {{EntryUrl}}\"}"
+      }
+    }
+  ]
+}

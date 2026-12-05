@@ -1,0 +1,81 @@
+{
+  "name": "Tivrin Verified Tech Jobs JSON Feed -> Google Sheets",
+  "flow": [
+    {
+      "id": 1,
+      "module": "http:ActionSendData",
+      "version": 3,
+      "parameters": {},
+      "mapper": {
+        "url": "https://tivrin.com/feeds/rss/tech.json",
+        "method": "get",
+        "parseResponse": true,
+        "headers": [
+          {
+            "name": "Accept",
+            "value": "application/feed+json"
+          }
+        ]
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        },
+        "expect": []
+      }
+    },
+    {
+      "id": 2,
+      "module": "builtin:BasicFeeder",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "array": "{{1.data.items}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 300,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 3,
+      "module": "google-sheets:addRow",
+      "version": 2,
+      "parameters": {
+        "spreadsheetId": "{{YOUR_GOOGLE_SHEET_ID}}",
+        "sheetId": "Jobs",
+        "includesHeaders": true
+      },
+      "mapper": {
+        "values": {
+          "0": "{{2.date_published}}",
+          "1": "{{2.title}}",
+          "2": "{{2._tivrin.company}}",
+          "3": "{{2._tivrin.location}}",
+          "4": "{{2._tivrin.pay}}",
+          "5": "{{2.url}}"
+        }
+      },
+      "metadata": {
+        "designer": {
+          "x": 600,
+          "y": 0
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "instant": false,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "sequential": false
+    },
+    "tivrinSource": "https://tivrin.com/feeds/rss/tech.json"
+  }
+}

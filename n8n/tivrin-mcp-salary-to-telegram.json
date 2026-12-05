@@ -1,0 +1,134 @@
+{
+  "name": "Tivrin Public MCP (search_jobs + salary_for_role) -> Telegram Channel",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 10 * * 1-5"
+            }
+          ]
+        }
+      },
+      "id": "mcp-trigger",
+      "name": "Weekday 10:00 UTC Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        200,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://tivrin.com/mcp/public",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json, text/event-stream"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"search_jobs\",\"arguments\":{\"query\":\"AI Engineer\",\"remote\":true,\"limit\":6}}}"
+      },
+      "id": "mcp-search-jobs",
+      "name": "Call Tivrin MCP search_jobs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        460,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json;\nconst textBlock = raw?.result?.content?.find(c => c.type === 'text')?.text || 'Fresh roles live on https://tivrin.com/remote';\nconst summary = `<b>Tivrin Daily AI & Remote Roles (MCP)</b>\\n\\n${textBlock.slice(0, 3500)}\\n\\n<a href=\"https://tivrin.com/remote\">Browse all verified roles on Tivrin</a>`;\nreturn [{ json: { chat_id: $env.TELEGRAM_CHAT_ID, text: summary, parse_mode: 'HTML', disable_web_page_preview: true } }];"
+      },
+      "id": "format-telegram-html",
+      "name": "Format Telegram HTML Message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ 'https://api.telegram.org/bot' + $env.TELEGRAM_BOT_TOKEN + '/sendMessage' }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}"
+      },
+      "id": "send-telegram",
+      "name": "Send Alert to Telegram",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        980,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Weekday 10:00 UTC Trigger": {
+      "main": [
+        [
+          {
+            "node": "Call Tivrin MCP search_jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call Tivrin MCP search_jobs": {
+      "main": [
+        [
+          {
+            "node": "Format Telegram HTML Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Telegram HTML Message": {
+      "main": [
+        [
+          {
+            "node": "Send Alert to Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "tivrinMcpEndpoint": "https://tivrin.com/mcp/public",
+    "openapiSpec": "https://tivrin.com/openapi.json"
+  },
+  "tags": [
+    "tivrin",
+    "mcp",
+    "telegram",
+    "ai-jobs"
+  ]
+}

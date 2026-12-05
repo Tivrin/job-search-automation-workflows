@@ -1,0 +1,155 @@
+{
+  "name": "Tivrin Live Verified Jobs -> Notion Application Tracker",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "30 8 * * *"
+            }
+          ]
+        }
+      },
+      "id": "daily-trigger",
+      "name": "Daily 08:30 UTC Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        200,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://tivrin.com/api/widget/jobs",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "topic",
+              "value": "ai-ml"
+            },
+            {
+              "name": "limit",
+              "value": "15"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "query-tivrin-api",
+      "name": "Query Tivrin Public Jobs API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "jobs"
+      },
+      "id": "split-jobs",
+      "name": "Split Jobs Array",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        680,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.notion.com/v1/pages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + $env.NOTION_API_KEY }}"
+            },
+            {
+              "name": "Notion-Version",
+              "value": "2022-06-28"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ parent: { database_id: $env.NOTION_DATABASE_ID }, properties: { Role: { title: [{ text: { content: $json.title } }] }, Company: { rich_text: [{ text: { content: $json.company } }] }, Location: { rich_text: [{ text: { content: $json.location || 'Remote' } }] }, Pay: { rich_text: [{ text: { content: $json.pay || 'Listed on portal' } }] }, Status: { select: { name: 'Saved' } }, 'Apply URL': { url: $json.url } } }) }}"
+      },
+      "id": "create-notion-row",
+      "name": "Insert Row into Notion Database",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        940,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Daily 08:30 UTC Trigger": {
+      "main": [
+        [
+          {
+            "node": "Query Tivrin Public Jobs API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Query Tivrin Public Jobs API": {
+      "main": [
+        [
+          {
+            "node": "Split Jobs Array",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Jobs Array": {
+      "main": [
+        [
+          {
+            "node": "Insert Row into Notion Database",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "tivrinSource": "https://tivrin.com/api/widget/jobs",
+    "openapiSpec": "https://tivrin.com/openapi.json"
+  },
+  "tags": [
+    "tivrin",
+    "notion",
+    "job-tracker",
+    "ai-ml"
+  ]
+}

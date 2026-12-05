@@ -1,0 +1,44 @@
+name: Daily Tivrin Jobs Archive (CSV + Airtable / Google Sheets Webhook)
+
+on:
+  schedule:
+    - cron: "15 7 * * *"
+  workflow_dispatch:
+
+jobs:
+  archive-jobs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Export Tivrin JSON Feed to CSV and optional Airtable / Sheets webhook
+        env:
+          TIVRIN_TOPIC: "tech"
+          SHEETS_WEBHOOK_URL: ${{ secrets.SHEETS_WEBHOOK_URL }}
+        run: |
+          node -e '
+          const fs = require("fs");
+          (async () => {
+            const topic = process.env.TIVRIN_TOPIC || "tech";
+            const res = await fetch(`https://tivrin.com/feeds/rss/${topic}.json`);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const feed = await res.json();
+            const esc = v => `"${String(v ?? "").replace(/"/g, "\"\"")}"`;
+            const rows = ["date_published,title,company,location,pay,url"];
+            for (const item of feed.items || []) {
+              const m = item._tivrin || {};
+              rows.push([item.date_published, item.title, m.company, m.location, m.pay, item.url].map(esc).join(","));
+            }
+            fs.writeFileSync("tivrin-daily-jobs.csv", rows.join("\n") + "\n");
+            if (process.env.SHEETS_WEBHOOK_URL) {
+              await fetch(process.env.SHEETS_WEBHOOK_URL, {
+                method: "POST",
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify({ topic, count: (feed.items || []).length, items: (feed.items || []).slice(0, 15) })
+              });
+            }
+            console.log(`Exported ${rows.length - 1} rows to tivrin-daily-jobs.csv`);
+          })();
+          '
