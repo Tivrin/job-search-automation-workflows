@@ -12,7 +12,7 @@
 
 **Ready-to-import automation blueprints streaming daily verified direct-employer job alerts and stated-salary benchmarks from Tivrin's live zero-auth feeds (`/feeds/rss/[topic].json`), OpenAPI 3.1 API (`/openapi.json`), and public MCP server (`/mcp/public`) directly into Notion, Airtable, Google Sheets, Slack, Discord, and Telegram.**
 
-Built by [**Tivrin**](https://tivrin.com) (**600,000+ open roles across 33,000+ direct company career portals**). Zero Tivrin API keys required for read-only public workflows.
+Built by [**Tivrin**](https://tivrin.com) (**465,000+ open roles across 34,000+ employers in 21+ global markets**). Zero Tivrin API keys required for read-only public workflows.
 
 <p>
   <a href="https://github.com/Tivrin/job-search-automation-workflows/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Tivrin/job-search-automation-workflows/ci.yml?label=Template%20CI&style=for-the-badge" alt="CI Status" /></a>
@@ -57,7 +57,7 @@ Swap any topic slug across every template (`remote`, `tech`, `ai-ml`, `finance`,
 | `https://tivrin.com/api/widget/jobs?topic=remote&limit=15` | REST JSON | Filter by `topic`, `role`, `company`, `city`, `remote`, and `limit` |
 | `https://tivrin.com/api/public/salary-benchmarks?role=software` | REST JSON | Live median, P25, and P75 employer-stated pay by role, city & experience |
 | `https://tivrin.com/openapi.json` | OpenAPI 3.1 | 1-click import into ChatGPT Custom Actions, Zapier AI Actions, Postman & SDKs |
-| `https://tivrin.com/mcp/public` | Streamable HTTP MCP | Native JSON-RPC 2.0 `search_jobs`, `get_job`, `salary_for_role` for AI agents |
+| [`https://tivrin.com/mcp/public`](https://tivrin.com/mcp/public) | Streamable HTTP MCP | Native JSON-RPC 2.0 `search_jobs`, `get_job`, `salary_for_role` for AI agents |
 
 ---
 
@@ -75,7 +75,8 @@ Swap any topic slug across every template (`remote`, `tech`, `ai-ml`, `finance`,
 
 ## Pair With Tivrin's Open-Source Ecosystem
 
-- **1-Click Apply on Any Career Portal:** [AI Job Copilot Extension (Chrome, Edge, Firefox & Opera)](https://tivrin.com/extension)
+- **1-Click Apply on Any Career Portal:** [AI Job Copilot Extension (Chrome, Edge, Firefox & Opera)](https://tivrin.com/extension) · [Download Desktop & Mobile Apps](https://tivrin.com/download)
+- **Live Labor Market Research:** [2026 Hiring Pulse Report](https://tivrin.com/reports/hiring-pulse-2026) · [465,000+ Open Roles](https://tivrin.com)
 - **Standalone Multi-Channel Bot (Docker + Deduplication):** [`Tivrin/tivrin-job-alerts-bot`](https://github.com/Tivrin/tivrin-job-alerts-bot)
 - **AI IDE Skills & OpenAPI Actions:** [`Tivrin/tivrin-claude-cursor-skills`](https://github.com/Tivrin/tivrin-claude-cursor-skills)
 - **Official MCP Server:** [`Tivrin/tivrin-mcp-server`](https://github.com/Tivrin/tivrin-mcp-server) · **Developer Portal:** [tivrin.github.io](https://tivrin.github.io/)
