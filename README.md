@@ -12,7 +12,7 @@
 
 **Ready-to-import automation blueprints streaming daily verified direct-employer job alerts and stated-salary benchmarks from Tivrin's live zero-auth feeds (`/feeds/rss/[topic].json`), OpenAPI 3.1 API (`/openapi.json`), and public MCP server (`/mcp/public`) directly into Notion, Airtable, Google Sheets, Slack, Discord, and Telegram.**
 
-Built by [**Tivrin**](https://tivrin.com) (**465,000+ open roles across 34,000+ employers in 21+ global markets**). Zero Tivrin API keys required for read-only public workflows.
+Built by [**Tivrin**](https://tivrin.com) (**500,000+ verified direct-employer roles across 34,000+ employers in 28 global markets**). Zero Tivrin API keys required for read-only public workflows.
 
 <p>
   <a href="https://github.com/Tivrin/job-search-automation-workflows/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Tivrin/job-search-automation-workflows/ci.yml?label=Template%20CI&style=for-the-badge" alt="CI Status" /></a>
@@ -76,9 +76,19 @@ Swap any topic slug across every template (`remote`, `tech`, `ai-ml`, `finance`,
 ## Pair With Tivrin's Open-Source Ecosystem
 
 - **1-Click Apply on Any Career Portal:** [AI Job Copilot Extension (Chrome, Edge, Firefox & Opera)](https://tivrin.com/extension) · [Download Desktop & Mobile Apps](https://tivrin.com/download)
-- **Live Labor Market Research:** [2026 Hiring Pulse Report](https://tivrin.com/reports/hiring-pulse-2026) · [465,000+ Open Roles](https://tivrin.com)
+- **Live Labor Market Research:** [2026 Hiring Pulse Report](https://tivrin.com/reports/hiring-pulse-2026) · [500,000+ Verified Roles](https://tivrin.com)
 - **Standalone Multi-Channel Bot (Docker + Deduplication):** [`Tivrin/tivrin-job-alerts-bot`](https://github.com/Tivrin/tivrin-job-alerts-bot)
 - **AI IDE Skills & OpenAPI Actions:** [`Tivrin/tivrin-claude-cursor-skills`](https://github.com/Tivrin/tivrin-claude-cursor-skills)
 - **Official MCP Server:** [`Tivrin/tivrin-mcp-server`](https://github.com/Tivrin/tivrin-mcp-server) · **Developer Portal:** [tivrin.github.io](https://tivrin.github.io/)
+
+
+## Tivrin Live Tools & Feeds (`500,000+` Verified Roles · `28` Markets)
+
+- **100%-Remote Global Jobs XML Feed (`10,700+` roles):** [`https://tivrin.com/feeds/generic-remote.xml`](https://tivrin.com/feeds/generic-remote.xml)
+- **Global Visa Sponsor & Eligibility Checker:** [tivrin.com/tools/visa-checker](https://tivrin.com/tools/visa-checker)
+- **ATS Resume vs JD Match:** [tivrin.com/tools/jd-match](https://tivrin.com/tools/jd-match)
+- **Global Offer Compare:** [tivrin.com/tools/offer-compare](https://tivrin.com/tools/offer-compare)
+- **ATS Resume Score:** [tivrin.com/tools/resume-score](https://tivrin.com/tools/resume-score)
+- **MCP Server (`tivrin-mcp-server 1.3.1`, 9 Tools):** `npx -y github:Tivrin/tivrin-mcp-server` · [`https://tivrin.com/mcp/public`](https://tivrin.com/mcp/public)
 
 MIT License © 2026 [Tivrin](https://tivrin.com)
