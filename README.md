@@ -16,8 +16,8 @@ Built by [**Tivrin**](https://tivrin.com) (**500,000+ verified direct-employer r
 
 <p>
   <a href="https://github.com/Tivrin/job-search-automation-workflows/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Tivrin/job-search-automation-workflows/ci.yml?label=Template%20CI&style=for-the-badge" alt="CI Status" /></a>
-  <a href="https://tivrin.com/openapi.json"><img src="https://img.shields.io/badge/OpenAPI-3.1_Zero--Auth-111111?style=for-the-badge&logo=openapiinitiative&logoColor=FACC15" alt="OpenAPI 3.1" /></a>
-  <a href="https://tivrin.com/connector"><img src="https://img.shields.io/badge/MCP_Server-tivrin.com%2Fmcp%2Fpublic-111111?style=for-the-badge&logo=anthropic&logoColor=FACC15" alt="Public MCP" /></a>
+  <a href="https://tivrin.com/openapi.json"><img src="https://img.shields.io/badge/OpenAPI-3.1_Zero--Auth-111111?style=for-the-badge&logo=openapiinitiative&logoColor=8FA2FF" alt="OpenAPI 3.1" /></a>
+  <a href="https://tivrin.com/connector"><img src="https://img.shields.io/badge/MCP_Server-tivrin.com%2Fmcp%2Fpublic-111111?style=for-the-badge&logo=anthropic&logoColor=8FA2FF" alt="Public MCP" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-16a34a?style=for-the-badge" alt="MIT License" /></a>
 </p>
 
